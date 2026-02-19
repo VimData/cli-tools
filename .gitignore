@@ -6,3 +6,8 @@ logs
 .env
 temp
 test_audio.*
+transcripts/
+media/
+bin/
+tools/
+

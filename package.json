@@ -1,17 +1,27 @@
 {
   "name": "chirp-cli",
   "version": "1.0.0",
-  "description": "",
+  "description": "A Node.js CLI tool to transcribe audio files using Google Cloud's Chirp3 model.",
+  "keywords": [],
+  "license": "MIT",
+  "author": "Shubham Rawat",
+  "type": "commonjs",
   "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
   "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "bin": {
+    "chirp-cli": "./dist/index.js"
+  },
   "dependencies": {
     "@google-cloud/speech": "^7.2.1",
+    "@google-cloud/storage": "^7.19.0",
     "@types/figlet": "^1.7.0",
     "@types/inquirer": "^9.0.9",
     "@types/ora": "^3.1.0",

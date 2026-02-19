@@ -1,68 +1,57 @@
 # Chirp CLI Tool
 
-A Node.js CLI tool to transcribe audio files using Google Cloud's Chirp3 model.
+A powerful, user-friendly Node.js CLI for transcribing audio files using Google Cloud's Chirp3 model.
 
 ## Features
-- **URL Support**: Accepts generic URLs for audio files.
-- **Auto-Conversion**: Automatically converts `.m4a` files to `.wav` using `ffmpeg` before transcription.
-- **Chirp3 Integration**: Uses Google Cloud Speech-to-Text V2 API (Chirp) for high-quality transcription.
-- **JSON Output**: Produces structured JSON output suitable for chaining with other tools.
-- **Logging**: Comprehensive logging to console and files (`logs/combined.log`, `logs/error.log`).
 
-## Prerequisites
-- Node.js (v18+)
-- `ffmpeg` installed on your system.
-- Google Cloud Project with Speech-to-Text API enabled.
-- Service Account Credentials (JSON) with access to the project.
+-   **Wide Format Support**: Automatically converts inputs (like `.m4a`) to compatible formats using `ffmpeg`.
+-   **Flexible Input**: Supports both standard URLs (`http://`) and Google Cloud Storage URIs (`gs://`).
+-   **Model Selection**: Choose between different STT models (e.g., `chirp`, `chirp-2`, `long`) via the `--model` flag.
+-   **Advanced Metadata**: Get word-level timestamps (`--timestamps`) and speaker diarization (`--diarization`) (Note: Diarization may require Batch API for some models).
+-   **Smart Defaults**: Auto-detects your Google Cloud Project ID.
+-   **Audio Standardization**: Automatically converts all inputs to optimal 16kHz Mono WAV.
+-   **Modern UI**: Features spinners, colors, and interactive prompts.
+-   **Pipeline Ready**: Outputs clean JSON to `stdout` for easy integration with other tools.
+-   **Long Audio Support**: Automatically switches to Batch API for files > 1 minute (requires GCS bucket).
 
-## Installation
+## Important Constraints
 
-1.  Clone the repository.
-2.  Install dependencies:
-    ```bash
-    npm install
-    ```
-3.  Build the project:
-    ```bash
-    npm run build
-    ```
+-   **Model Location**: The `chirp` model is currently primarily available in the `us-central1` region. Using other regions (like `asia-south1`) may result in "Model not found" errors.
+-   **Batch API Permissions**: For long audio transcription (> 1 min), the Speech-to-Text Service Account must have `Storage Object Admin` permissions on your GCS bucket to write results.
 
-## Usage
 
-### Environment Variables
-Set your Google Cloud credentials:
+## Documentation
+
+-   [**Walkthrough**](walkthrough.md): Step-by-step guide to using the CLI.
+-   [**Technical Details**](docs/technical_details.md): Architecture, modules, diagrams, and design decisions.
+-   [**Audio Setup**](docs/audio_setup.md): Guide to audio formats and conversion.
+-   [**Changelog**](docs/changelog.md): History of changes and rationale.
+
+-   **[Action Items]**:
+    - [x] Install dependencies: `npm install`
+    - [x] Build the project: `npm run build`
+    - [x] Link globally (optional): `npm link`
+    - [ ] Ensure `ffmpeg` is installed.
+    - [ ] Authenticate with Google Cloud: `gcloud auth application-default login`
+
+## Quick Start
+
 ```bash
-export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your/service-account.json"
+# Install dependencies
+npm install
+
+# Build
+npm run build
+
+# Run with specific model and timestamps
+npm start -- --url "gs://your-bucket/audio.m4a" --model chirp-2 --timestamps
+
+# Or if linked globally
+chirp-cli --url "gs://your-bucket/audio.m4a" -m latest_long -t
+# or explicitly
+chirp-cli transcribe --url "gs://your-bucket/audio.m4a"
+
+# Record and Transcribe (One Step)
+chirp-cli record --bucket "your-bucket-name" --duration 30
 ```
-
-### Running the CLI
-```bash
-# Development
-npx ts-node src/index.ts --url <audio_url> --project <gcp-project-id>
-
-# Production (after build)
-node dist/index.js --url <audio_url> --project <gcp-project-id>
 ```
-
-### Options
-- `-u, --url <url>`: (Required) URL of the audio file.
-- `-p, --project <project>`: (Optional) Google Cloud Project ID.
-- `-l, --location <location>`: (Optional) Google Cloud Location (default: `us-central1`).
-
-## Output Format
-The tool outputs JSON to stdout:
-```json
-{
-  "url": "https://example.com/audio.m4a",
-  "transcription": "The transcribed text...",
-  "metadata": {
-    "original_file": "audio.m4a",
-    "converted": true
-  }
-}
-```
-
-## Logs
-Logs are stored in the `logs/` directory.
-- `logs/error.log`: Errors and exceptions.
-- `logs/combined.log`: All logs (info, warn, error).
